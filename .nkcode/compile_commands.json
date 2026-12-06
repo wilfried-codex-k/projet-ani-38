@@ -1,0 +1,4 @@
+[
+  {"directory": "C:\\ani-1071\\projet\\projet", "arguments": ["C:/Users/Maelle/Downloads/NKCode-win64/NKCode/tools/compilers/llvm-mingw/bin/x86_64-w64-mingw32-clang++.exe", "-std=c++17", "-IC:\\ani-1071\\projet\\projet\\regles", "-c", "C:/ani-1071/projet/projet/regles/Plateau.cpp"], "file": "C:/ani-1071/projet/projet/regles/Plateau.cpp"},
+  {"directory": "C:\\ani-1071\\projet\\projet", "arguments": ["C:/Users/Maelle/Downloads/NKCode-win64/NKCode/tools/compilers/llvm-mingw/bin/x86_64-w64-mingw32-clang++.exe", "-std=c++17", "-IC:\\ani-1071\\projet\\projet\\regles", "-c", "C:/ani-1071/projet/projet/tests/main.cpp"], "file": "C:/ani-1071/projet/projet/tests/main.cpp"}
+]

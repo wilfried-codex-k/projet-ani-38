@@ -1,0 +1,107 @@
+#include <cstdio>
+#include "Plateau.h"
+
+static int gOk = 0, gKo = 0;
+
+static void Verifier(bool condition, const char *description) {
+    if (condition) { gOk++; printf("  [OK]  %s\n", description); }
+    else           { gKo++; printf("  [KO]  %s\n", description); }
+}
+
+int main() {
+    printf("=== TESTS JALON 1 - Les dames du carrefour ===\n\n");
+
+    {
+        printf("Etape 1 : plateau initial\n");
+        Plateau p;
+        Verifier(p.NbPieces(1) == 20, "20 pions blancs");
+        Verifier(p.NbPieces(2) == 20, "20 pions noirs");
+        Verifier(p.JoueurCourant() == 1, "les blancs commencent");
+        Verifier(!p.PartieTerminee(), "partie non terminee");
+    }
+
+    {
+        printf("\nEtape 2 : damier correct\n");
+        Plateau p;
+        Verifier(p.Lire(0, 0).EstVide(), "(0,0) claire -> vide");
+        Verifier(p.Lire(1, 0).valeur == 2, "(1,0) sombre -> pion noir");
+        Verifier(p.Lire(1, 8).valeur == 1, "(1,8) sombre -> pion blanc");
+        Verifier(p.Lire(9, 9).EstVide(), "(9,9) claire -> vide");
+    }
+
+    {
+        printf("\nEtape 3 : changement de joueur\n");
+        Plateau p;
+        p.ChangerJoueur();
+        Verifier(p.JoueurCourant() == 2, "apres changement -> noir");
+        p.ChangerJoueur();
+        Verifier(p.JoueurCourant() == 1, "re-changement -> blanc");
+    }
+
+    {
+        printf("\nEtape 4 : ecriture / lecture\n");
+        Plateau p;
+        p.Ecrire(4, 4, 3);
+        Verifier(p.Lire(4, 4).valeur == 3, "dame blanche en (4,4)");
+        Verifier(p.Lire(4, 4).EstDame(), "EstDame() vrai");
+        Verifier(p.Lire(4, 4).EstBlanc(), "EstBlanc() vrai");
+        Verifier(!p.Lire(4, 4).EstNoir(), "EstNoir() faux");
+    }
+
+    {
+        printf("\nEtape 5 : limites\n");
+        Plateau p;
+        Verifier(p.Lire(-1, 0).valeur == -1, "hors plateau renvoie -1");
+        Verifier(p.Lire(0, 10).valeur == -1, "y=10 hors plateau -> -1");
+        Verifier(p.EstDansPlateau(0, 0), "(0,0) dans le plateau");
+        Verifier(!p.EstDansPlateau(10, 0), "(10,0) hors plateau");
+    }
+
+    {
+        printf("\nEtape 6 : comptage\n");
+        Plateau p;
+        p.Ecrire(1, 0, 0);
+        Verifier(p.NbPieces(2) == 19, "19 pions noirs apres retrait");
+        Verifier(p.NbPieces(1) == 20, "20 blancs inchanges");
+    }
+
+    {
+        printf("\nEtape 7 : fin de partie\n");
+        Plateau p;
+        for (int y = 0; y < TAILLE; y++)
+            for (int x = 0; x < TAILLE; x++)
+                if (p.Lire(x, y).EstNoir()) p.Ecrire(x, y, 0);
+        Verifier(p.PartieTerminee(), "plus de noirs -> terminee");
+        Verifier(p.NbPieces(2) == 0, "0 pion noir");
+    }
+
+    {
+        printf("\nEtape 8 : hash deterministe\n");
+        Plateau p1, p2;
+        Verifier(p1.Hash() == p2.Hash(), "deux plateaux identiques -> meme hash");
+        p1.Ecrire(4, 4, 3);
+        Verifier(p1.Hash() != p2.Hash(), "apres modification -> hash different");
+    }
+
+    {
+        printf("\nEtape 9 : regle des trois repetitions\n");
+        Plateau p;
+        p.NoterPosition(); p.NoterPosition(); p.NoterPosition();
+        Verifier(p.EstNulle(), "3 fois la meme position -> nulle");
+    }
+
+    {
+        printf("\nEtape 10 : la contrainte (le temps est la vie)\n");
+        Plateau p;
+        float tInitial = p.TempsRestant(1);
+        p.PayerAction(1); // Cout d'un deplacement simple
+        Verifier(p.TempsRestant(1) < tInitial, "Une action coute du temps");
+
+        p.PasserLeTemps(200.0f);
+        Verifier(p.TempsEcoule() == true, "Le temps tombe a zero");
+        Verifier(p.PartieTerminee() == true, "Partie finie si plus de temps");
+    }
+
+    printf("\n=== RESULTAT : %d OK, %d KO ===\n", gOk, gKo);
+    return (gKo == 0) ? 0 : 1;
+}
