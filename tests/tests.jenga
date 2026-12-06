@@ -1,0 +1,11 @@
+with project("tests"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files(["*.cpp"])
+    # On dit au compilateur où trouver les fichiers du cerveau (regles/)
+    includedirs(["%{wks.location}/regles"])
+
+    with filter("system:Windows"):
+        usetoolchain("clang-mingw")
