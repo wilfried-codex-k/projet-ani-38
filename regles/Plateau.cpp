@@ -20,8 +20,6 @@ void Plateau::Initialiser() {
 
     mJoueur = 1;
     mNbPositions = 0;
-
-    // Initialisation du temps (180 secondes par défaut)
     mTemps[1] = 180.0f;
     mTemps[2] = 180.0f;
 }
@@ -46,7 +44,6 @@ bool Plateau::PartieTerminee() const {
     return NbPieces(1) == 0 || NbPieces(2) == 0 || TempsEcoule();
 }
 
-// --- Implémentation de la contrainte ---
 float Plateau::TempsRestant(int joueur) const {
     if (joueur < 1 || joueur > 2) return 0.0f;
     return mTemps[joueur];
@@ -60,7 +57,6 @@ void Plateau::PasserLeTemps(float secondes) {
 }
 
 void Plateau::PayerAction(int typeAction) {
-    // 1 = deplacement simple, 2 = prise
     float cout = (typeAction == 1) ? 2.0f : 5.0f;
     mTemps[mJoueur] -= cout;
     if (mTemps[mJoueur] < 0) mTemps[mJoueur] = 0;

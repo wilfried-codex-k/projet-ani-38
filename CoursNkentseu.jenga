@@ -5,6 +5,11 @@
 from Jenga import *
 from Jenga.GlobalToolchains import RegisterJengaGlobalToolchains
 
+# --- AJOUT CRUCIAL POUR TROUVER LE KIT ---
+kitpaths("%{LOCALAPPDATA}/Jenga/Kits")
+loadkit("NKCanvas")
+# -----------------------------------------
+
 with workspace("DamesCarrefour"):
     RegisterJengaGlobalToolchains()
     configurations(["Debug", "Release"])
@@ -32,8 +37,24 @@ with workspace("DamesCarrefour"):
         location(".")
         files(["tests/**.cpp"])
         includedirs(["regles"])
-        links(["logique"]) # On lie la bibliothèque
-        dependson(["logique"]) # On s'assure qu'elle compile avant
+        links(["logique"]) 
+        dependson(["logique"]) 
+        objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+        targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+        with filter("system:Windows"):
+            usetoolchain("clang-mingw")
+
+    # 3. L'écran (application fenêtrée avec NKCanvas)
+    with project("ecran"):
+        windowedapp()
+        language("C++")
+        cppdialect("C++17")
+        location("ecran")
+        files(["src/**.cpp"])
+        includedirs(["../regles"])
+        links(["logique"])
+        dependson(["logique"])
+        usenkcanvas() # Maintenant Jenga saura ce que c'est
         objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
         targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
         with filter("system:Windows"):

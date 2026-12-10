@@ -94,9 +94,8 @@ int main() {
         printf("\nEtape 10 : la contrainte (le temps est la vie)\n");
         Plateau p;
         float tInitial = p.TempsRestant(1);
-        p.PayerAction(1); // Cout d'un deplacement simple
+        p.PayerAction(1);
         Verifier(p.TempsRestant(1) < tInitial, "Une action coute du temps");
-
         p.PasserLeTemps(200.0f);
         Verifier(p.TempsEcoule() == true, "Le temps tombe a zero");
         Verifier(p.PartieTerminee() == true, "Partie finie si plus de temps");

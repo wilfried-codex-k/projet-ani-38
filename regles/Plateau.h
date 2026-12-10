@@ -42,18 +42,15 @@ public:
     void NoterPosition();
     bool EstNulle() const;
 
-    // --- LA CONTRAINTE : Le temps est la vie ---
     float TempsRestant(int joueur) const;
-    void PasserLeTemps(float secondes); // Fait avancer la pendule
-    void PayerAction(int typeAction);   // Coût en temps d'un déplacement/prise
-    bool TempsEcoule() const;           // Vrai si un joueur a 0 temps
+    void PasserLeTemps(float secondes);
+    void PayerAction(int typeAction);
+    bool TempsEcoule() const;
 
 private:
     Case mCases[TAILLE][TAILLE];
     int  mJoueur;
     unsigned long long mHistorique[512];
     int  mNbPositions;
-
-    // Temps en secondes pour chaque joueur (indice 1 et 2)
     float mTemps[3]; 
 };
