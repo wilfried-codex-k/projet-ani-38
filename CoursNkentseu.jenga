@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CoursNkentseu - workspace Jenga pour le projet Dames."""
 
 from Jenga import *
 from Jenga.GlobalToolchains import RegisterJengaGlobalToolchains
 
-# --- AJOUT CRUCIAL POUR TROUVER LE KIT ---
 kitpaths("%{LOCALAPPDATA}/Jenga/Kits")
 loadkit("NKCanvas")
-# -----------------------------------------
 
 with workspace("DamesCarrefour"):
     RegisterJengaGlobalToolchains()
@@ -29,7 +26,7 @@ with workspace("DamesCarrefour"):
         with filter("system:Windows"):
             usetoolchain("clang-mingw")
 
-    # 2. Le test (console lié à la logique)
+    # 2. Le test (console)
     with project("tests"):
         consoleapp()
         language("C++")
@@ -44,7 +41,7 @@ with workspace("DamesCarrefour"):
         with filter("system:Windows"):
             usetoolchain("clang-mingw")
 
-    # 3. L'écran (application fenêtrée avec NKCanvas)
+    # 3. L'écran (jeu)
     with project("ecran"):
         windowedapp()
         language("C++")
@@ -54,7 +51,7 @@ with workspace("DamesCarrefour"):
         includedirs(["../regles"])
         links(["logique"])
         dependson(["logique"])
-        usenkcanvas() # Maintenant Jenga saura ce que c'est
+        usenkcanvas()
         objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
         targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
         with filter("system:Windows"):
