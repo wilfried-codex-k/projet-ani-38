@@ -1,4 +1,5 @@
 #include <cstdio>
+#include "Regles.h"
 #include "Plateau.h"
 
 static int gOk = 0, gKo = 0;
@@ -99,6 +100,31 @@ int main() {
         p.PasserLeTemps(200.0f);
         Verifier(p.TempsEcoule() == true, "Le temps tombe a zero");
         Verifier(p.PartieTerminee() == true, "Partie finie si plus de temps");
+    }
+
+    {
+        printf("\nEtape 11 : deplacement simple legal\n");
+        Plateau p;
+        Verifier(Regles::DeplacementSimpleLegal(p, {1,8}, {0,7}), "(1,8)->(0,7) legal");
+        Verifier(!Regles::DeplacementSimpleLegal(p, {1,8}, {1,7}), "(1,8)->(1,7) illegal");
+    }
+
+    {
+        printf("\nEtape 12 : promotion\n");
+        Plateau p;
+        p.Ecrire(1, 1, 1); // pion blanc près du bord
+        Regles::AppliquerDeplacement(p, {1,1}, {0,0});
+        Verifier(p.Lire(0,0).EstDame(), "pion blanc promu en dame");
+    }
+
+    {
+        printf("\nEtape 13 : score et prise\n");
+        Plateau p;
+        p.Ecrire(0, 6, 1);
+        p.Ecrire(1, 5, 2);
+        Regles::AppliquerPrise(p, {0,6}, {2,4}, {1,5});
+        Verifier(Regles::ScoreJoueur(p, 1) == 1, "blanc a marque 1 point");
+        Verifier(p.Lire(1,5).EstVide(), "piece prise retiree");
     }
 
     printf("\n=== RESULTAT : %d OK, %d KO ===\n", gOk, gKo);
