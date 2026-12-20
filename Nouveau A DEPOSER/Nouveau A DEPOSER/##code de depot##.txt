@@ -1,6 +1,0 @@
-##code de depot##
-
-git pull origin main --rebase
-git add ecran/Hud.h ecran/Hud.cpp ecran/src/main.cpp MESURES.md journal/
-git commit -m "J3: HUD du tour, temps et score par Maelle"
-git push
