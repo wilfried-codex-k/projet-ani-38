@@ -5,6 +5,7 @@
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkMouseEvent.h"
 #include "NKTime/NkClock.h"
+#include "Hud.h"
 #include "Plateau.h"
 #include <cstdio>
 
@@ -40,7 +41,7 @@ public:
 
         char titre[256];
         if (mDernierClicX != -1) {
-            snprintf(titre, sizeof(titre), "Clic: (%d, %d) | Temps image: %.2f ms", 
+            snprintf(titre, sizeof(titre), "Clic: (%d, %d) | Temps image: %.2f ms",
                      mDernierClicX, mDernierClicY, tempsMs);
         } else {
             snprintf(titre, sizeof(titre), "Temps image: %.2f ms", tempsMs);
@@ -51,6 +52,7 @@ public:
     void OnDraw(nkgui::NkGuiDrawList &dl) override {
         float tailleCase = 80.0f;
 
+        // --- 1. Damier ---
         for (int y = 0; y < TAILLE; y++) {
             for (int x = 0; x < TAILLE; x++) {
                 nkgui::NkColor couleur;
@@ -66,6 +68,7 @@ public:
             }
         }
 
+        // --- 2. Pions ---
         for (int y = 0; y < TAILLE; y++) {
             for (int x = 0; x < TAILLE; x++) {
                 Case c = mPlateau.Lire(x, y);
@@ -84,6 +87,22 @@ public:
 
                 dl.AddCircleFilled(nkgui::NkVec2{cx, cy}, rayon, couleurPion);
             }
+        }
+
+        // --- 3. HUD (par Maelle) ---
+        char bufTour[64], bufTemps[64], bufScore[64];
+        Hud::TexteTour(mPlateau, bufTour, sizeof(bufTour));
+        Hud::TexteTemps(mPlateau, bufTemps, sizeof(bufTemps));
+        Hud::TexteScore(mPlateau, mPlateau.JoueurCourant(), bufScore, sizeof(bufScore));
+
+        nkgui::NkGuiFont* guiFont = FontBody();
+        const NkFont* face = guiFont ? guiFont->Face() : nullptr;
+        uint32 texId = guiFont ? guiFont->TexId() : 0u;
+
+        if (face) {
+            dl.AddText(face, texId, nkgui::NkVec2{10.f, 30.f}, bufTour,  nkgui::NkColor{255,255,255,255});
+            dl.AddText(face, texId, nkgui::NkVec2{10.f, 50.f}, bufTemps, nkgui::NkColor{255,255,255,255});
+            dl.AddText(face, texId, nkgui::NkVec2{10.f, 70.f}, bufScore, nkgui::NkColor{255,255,255,255});
         }
     }
 
