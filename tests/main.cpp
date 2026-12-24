@@ -1,6 +1,6 @@
 #include <cstdio>
-#include "Regles.h"
 #include "Plateau.h"
+#include "Regles.h"
 
 static int gOk = 0, gKo = 0;
 
@@ -105,26 +105,46 @@ int main() {
     {
         printf("\nEtape 11 : deplacement simple legal\n");
         Plateau p;
-        Verifier(Regles::DeplacementSimpleLegal(p, {1,8}, {0,7}), "(1,8)->(0,7) legal");
-        Verifier(!Regles::DeplacementSimpleLegal(p, {1,8}, {1,7}), "(1,8)->(1,7) illegal");
+        Plateau q;
+        q.Ecrire(0, 7, 0); // libère (0,7)
+        Verifier(Regles::DeplacementSimpleLegal(q, {1,8}, {0,7}), "(1,8)->(0,7) legal apres liberation");
+        Verifier(!Regles::DeplacementSimpleLegal(q, {1,8}, {1,7}), "(1,8)->(1,7) illegal");
     }
 
     {
         printf("\nEtape 12 : promotion\n");
         Plateau p;
-        p.Ecrire(1, 1, 1); // pion blanc près du bord
+        p.Ecrire(1, 1, 1);
         Regles::AppliquerDeplacement(p, {1,1}, {0,0});
         Verifier(p.Lire(0,0).EstDame(), "pion blanc promu en dame");
     }
 
     {
-        printf("\nEtape 13 : score et prise\n");
+        printf("\nEtape 13 : prise\n");
         Plateau p;
         p.Ecrire(0, 6, 1);
         p.Ecrire(1, 5, 2);
-        Regles::AppliquerPrise(p, {0,6}, {2,4}, {1,5});
-        Verifier(Regles::ScoreJoueur(p, 1) == 1, "blanc a marque 1 point");
-        Verifier(p.Lire(1,5).EstVide(), "piece prise retiree");
+        Regles::AppliquerPrise(p, {0,6}, {2,4});
+        Verifier(p.Lire(1, 5).EstVide(), "la piece en (1,5) est retiree");
+        Verifier(p.Lire(2, 4).valeur == 1, "le pion blanc est en (2,4)");
+    }
+
+    {
+        printf("\nEtape 14 : prise illegale\n");
+        Plateau p;
+        Verifier(!Regles::PriseLegale(p, {0,6}, {2,4}), "prise sans piece a sauter = illegale");
+        p.Ecrire(1, 5, 1);
+        Verifier(!Regles::PriseLegale(p, {0,6}, {2,4}), "prise sur une piece amie = illegale");
+    }
+
+    {
+        printf("\nEtape 15 : victoire et defaite\n");
+        Plateau p;
+        for (int y = 0; y < TAILLE; y++)
+            for (int x = 0; x < TAILLE; x++)
+                if (p.Lire(x, y).EstNoir()) p.Ecrire(x, y, 0);
+        Verifier(p.PartieTerminee(), "plus de noirs -> partie terminee (victoire blanc)");
+        Verifier(Regles::ScoreJoueur(p, 1) == 20, "score blanc = 20");
     }
 
     printf("\n=== RESULTAT : %d OK, %d KO ===\n", gOk, gKo);
