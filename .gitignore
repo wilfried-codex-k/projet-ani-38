@@ -4,3 +4,5 @@ Build/
 logs/
 *.exe
 *.obj
+test_sauvegarde.txt
+sauvegarde.txt

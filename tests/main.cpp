@@ -1,6 +1,7 @@
 #include <cstdio>
 #include "Plateau.h"
 #include "Regles.h"
+#include "Sauvegarde.h"
 
 static int gOk = 0, gKo = 0;
 
@@ -145,6 +146,20 @@ int main() {
                 if (p.Lire(x, y).EstNoir()) p.Ecrire(x, y, 0);
         Verifier(p.PartieTerminee(), "plus de noirs -> partie terminee (victoire blanc)");
         Verifier(Regles::ScoreJoueur(p, 1) == 20, "score blanc = 20");
+    }
+    {
+        printf("\nEtape 16 : sauvegarde et relecture\n");
+        DonneesSauvegardees d;
+        d.meilleurScore = 42;
+        d.tempsInitial = 120.0f;
+        d.joueurDernier = 2;
+        Verifier(Sauvegarde::Enregistrer(d, "test_sauvegarde.txt"), "enregistrement OK");
+
+        DonneesSauvegardees lues;
+        Verifier(Sauvegarde::Charger(lues, "test_sauvegarde.txt"), "chargement OK");
+        Verifier(lues.meilleurScore == 42, "meilleurScore relu = 42");
+        Verifier(lues.tempsInitial == 120.0f, "tempsInitial relu = 120");
+        Verifier(lues.joueurDernier == 2, "joueurDernier relu = 2");
     }
 
     printf("\n=== RESULTAT : %d OK, %d KO ===\n", gOk, gKo);
