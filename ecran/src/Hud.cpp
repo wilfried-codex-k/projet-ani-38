@@ -1,4 +1,5 @@
 #include "Hud.h"
+#include "Regles.h"
 #include <cstdio>
 
 void Hud::TexteTour(const Plateau& p, char* buf, int size) {
@@ -10,6 +11,6 @@ void Hud::TexteTemps(const Plateau& p, char* buf, int size) {
 }
 
 void Hud::TexteScore(const Plateau& p, int joueur, char* buf, int size) {
-    int score = 20 - ((joueur == 1) ? p.NbPieces(2) : p.NbPieces(1));
-    snprintf(buf, size, "Score : %d", score);
-}
+        int score = Regles::ScoreJoueur(p, joueur);
+        snprintf(buf, size, "Score %s : %d", (joueur == 1) ? "Blanc" : "Noir", score);
+        }
