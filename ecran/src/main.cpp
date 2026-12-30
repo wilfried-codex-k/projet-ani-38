@@ -23,6 +23,8 @@ public:
 
     bool OnGuiInit() override {
         mPlateau.Initialiser();
+        // Chargement de la sauvegarde au démarrage (Jalon 4 correction)
+        Sauvegarde::Charger(mSauvegarde, "sauvegarde.txt");
 
         NkEvents().AddEventCallback<NkMouseButtonPressEvent>([this](NkMouseButtonPressEvent* e) {
             if (e->IsLeft()) {
@@ -38,6 +40,13 @@ public:
 
     void OnTick(float32 deltaTime) override {
         float tempsMs = deltaTime * 1000.0f;
+        
+        if (mPlateau.PartieTerminee() && !mSauvegardeFaite) {
+            mSauvegarde.meilleurScore = 20 - mPlateau.NbPieces(mPlateau.JoueurCourant() == 1 ? 2 : 1);
+            mSauvegarde.joueurDernier = mPlateau.JoueurCourant();
+            Sauvegarde::Enregistrer(mSauvegarde, "sauvegarde.txt");
+            mSauvegardeFaite = true;
+        }
 
         char titre[256];
         if (mDernierClicX != -1) {
@@ -89,7 +98,18 @@ public:
             }
         }
 
-        // --- 3. HUD (par Maelle) ---
+        // --- 3. Surbrillance de la case selectionnee (J5) ---
+        if (mDernierClicX >= 0 && mDernierClicX < TAILLE &&
+            mDernierClicY >= 0 && mDernierClicY < TAILLE) {
+            dl.AddRectOutline(
+                nkgui::NkRect{mDernierClicX * tailleCase, mDernierClicY * tailleCase,
+                              tailleCase, tailleCase},
+                nkgui::NkColor{255, 255, 0, 255},
+                4.0f
+            );
+        }
+
+        // --- 4. HUD (par Maelle) ---
         char bufTour[64], bufTemps[64], bufScore[64];
         Hud::TexteTour(mPlateau, bufTour, sizeof(bufTour));
         Hud::TexteTemps(mPlateau, bufTemps, sizeof(bufTemps));
@@ -110,6 +130,8 @@ private:
     Plateau mPlateau;
     int mDernierClicX = -1;
     int mDernierClicY = -1;
+    DonneesSauvegardees mSauvegarde;
+    bool mSauvegardeFaite = false;
 };
 
 int nkmain(const NkEntryState& etat) {
